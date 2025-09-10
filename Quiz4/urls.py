@@ -17,9 +17,9 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
-
+from accounts.views import redirect_to_signup
 urlpatterns = [
-    
+    path('', redirect_to_signup, name='root-redirect'),
     path('admin/', admin.site.urls),
     path('auth/', include('accounts.urls', namespace='auth')),
     path('jobs/', include('jobs.urls', namespace='jobs')),

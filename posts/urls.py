@@ -1,4 +1,5 @@
 from django.urls import path
+from django.shortcuts import redirect
 from .views import PostListView, PostDetailSlugView, PostDeleteView, PostUpdateView, PostCreateView
 app_name = 'posts'
 

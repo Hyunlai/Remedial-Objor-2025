@@ -78,9 +78,6 @@ class CustomUser(AbstractUser):
     @property
     def is_admin(self):
         return self.admin
-    
-
-
 
 class Profile(models.Model):
     first_name = models.CharField(max_length=30)
