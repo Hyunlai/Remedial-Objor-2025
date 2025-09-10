@@ -1,3 +1,6 @@
+from django.db.models.signals import pre_save
+from django.dispatch import receiver
+from .models import Post
 import random
 import string
 from django.utils.text import slugify
@@ -17,3 +20,8 @@ def unique_slug_generator(instance, new_slug=None):
         new_slug = f"{slug}-{random_string_generator(size=4)}"
         return unique_slug_generator(instance, new_slug=new_slug)
     return slug
+
+@receiver(pre_save, sender=Post)
+def add_slug_to_post(sender, instance, *args, **kwargs):
+    if not instance.slug:
+        instance.slug = unique_slug_generator(instance)

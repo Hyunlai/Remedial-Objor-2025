@@ -19,8 +19,11 @@ class PostListView(ListView):
     
     
 class PostDetailSlugView(DetailView):
-    queryset = Post.objects.all()
+    model = Post
     template_name = 'posts/post_detail.html'
+    context_object_name = 'post'
+    slug_field = 'slug'
+    slug_url_kwarg = 'slug'
     
 class PostDeleteView(DeleteView):
     model = Post
@@ -34,7 +37,15 @@ class PostDeleteView(DeleteView):
         return obj
     
 class PostUpdateView(LoginRequiredMixin, UpdateView):
+    model = Post
+    fields = ['title', 'content', 'image']
+    template_name = 'posts/post_update.html'
+    context_object_name = 'post'
+    slug_field = 'slug'
+    slug_url_kwarg = 'slug'
 
+    def get_success_url(self):
+        return self.object.get_absolute_url()
     
     def get_object(self, queryset=None):
         obj = super().get_object(queryset)
