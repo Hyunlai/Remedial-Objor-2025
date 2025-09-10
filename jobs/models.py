@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.urls import reverse
 # Create your models here.
 class Job(models.Model):
     user = models.ForeignKey('accounts.CustomUser', on_delete=models.CASCADE)
@@ -9,6 +9,8 @@ class Job(models.Model):
     max_offer = models.DecimalField(max_digits=10, decimal_places=2)
     location = models.CharField(max_length=100)
 
+    def get_absolute_url(self):
+        return reverse('jobs:job_detail_view', args=[str(self.pk)])
     def __str__(self):
         return self.job_title
 

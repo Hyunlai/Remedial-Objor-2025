@@ -10,20 +10,41 @@ from .models import Job, JobApplicant
 # Create your views here.
 
 class JobCreateView(CreateView):
-    pass
+    model = Job
+    fields = ['job_title', 'job_description', 'location', 'min_offer', 'max_offer']  # ✅ No 'created_by' here
+    template_name = 'jobs/job_create.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return render(request, 'auth/401.html', status=401)
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return self.object.get_absolute_url()
+
+
 def job_list_view(request):
-    jobs = Job.objects.all()
-    query = request.GET.get('q', None)
-    if query is not None:
-        jobs = jobs.filter(
-            Q(job_title__icontains=query),
-            Q(job_description__icontains=query),
+    query = request.GET.get('q', '').strip()
+
+    if query:
+        jobs = Job.objects.filter(
+            Q(job_title__icontains=query) |
+            Q(job_description__icontains=query) |
             Q(location__icontains=query)
         )
+    else:
+        jobs = Job.objects.all()
+
     context = {
         'jobs': jobs,
+        'search_query': query,
     }
-    return render(request, 'jobs/job_list.html')
+
+    return render(request, 'jobs/job_list.html', context)
 
 def job_detail_view(request, pk):
     try:

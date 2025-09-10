@@ -6,13 +6,22 @@
 
 {% block content %}
     <div class="container py-4">
+        <!-- Flash Messages -->
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
         <!-- Back button -->
         <div class="mb-4">
             <a href="{% url 'jobs:job_list_view' %}" class="text-decoration-none">
                 <i class="bi bi-arrow-left"></i> Back to Jobs
             </a>
         </div>
-        
+
         <div class="row justify-content-center align-items-start">
             <!-- Left Column: Title & Description -->
             <div class="col-lg-8 col-md-7 col-12 mb-3">
@@ -24,7 +33,7 @@
                                 <i class="bi bi-cash me-1"></i>${{ job.min_offer }} - ${{ job.max_offer }}
                             </span>
                         </div>
-                        
+
                         <div class="mb-4">
                             <p class="text-muted mb-2">
                                 <i class="bi bi-geo-alt me-2"></i>{{ job.location }}
@@ -41,7 +50,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Right Column: Details & Actions -->
             <div class="col-lg-4 col-md-5 col-12">
                 <div class="card shadow-sm">
@@ -60,7 +69,12 @@
                 {% else %}
                     <h5 class="card-title mb-3">Apply for this Position</h5>
                     {% if user.is_authenticated %}
-                        <form method="post" action="{% url 'jobs:job_apply' job.pk %}" enctype="multipart/form-data">
+                        {% if has_applied %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-check-circle me-2"></i>You’ve already applied to this job.
+                            </div>
+                        {% else %}
+                            <form method="post" action="{% url 'jobs:job_apply' job.pk %}" enctype="multipart/form-data">
                                 {% csrf_token %}
                                 <div class="mb-3">
                                     <label for="resume" class="form-label">Upload Resume</label>
@@ -71,6 +85,7 @@
                                     <i class="bi bi-send"></i> Submit Application
                                 </button>
                             </form>
+                        {% endif %}
                     {% endif %}
                 {% endif %}
                     </div>
