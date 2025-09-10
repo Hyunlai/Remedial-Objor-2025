@@ -108,7 +108,7 @@ def profile_create_view(request):
         profile.profile_picture = profile_picture
         profile.save()
 
-        return redirect('auth:profile')
+        return redirect('auth:profile_view')
 
     return render(request, 'auth/profile_create.html')
 def profile_view(request):
